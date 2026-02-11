@@ -29,8 +29,7 @@ public class CookingSystemInteractive {
             System.out.println("4. 利用料理類型搜尋食譜");
             System.out.println("5. DIY食譜管理");
             System.out.println("6. 加入我的最愛" );
-            System.out.println("7. 個人化推薦食譜");
-            System.out.println("8. 離開系統");
+            System.out.println("0. 離開系統");
             System.out.println("請選擇功能: ");
            
             int choice = scanner.nextInt();
@@ -38,23 +37,15 @@ public class CookingSystemInteractive {
           
             switch (choice) {
                 case 1:
-                    System.out.println("\n你選擇「查看所有食譜」");
-                    showRecipes(recipeManager.getAllRecipes());
+                    showAllRecipes();
                     break;
 
                 case 2:
-                    System.out.println("\n你選擇「依烹調時間搜尋食譜」");
-                    System.out.println("請輸入可用時間(分鐘): ");
-                    int time = scanner.nextInt();
-                    scanner.nextLine();
-                    showRecipes(recipeManager.searchByCookingTime(time));
+                    showRecipesByCookingtime();
                     break;
 
                 case 3:
-                    System.out.println("\n你選擇「利用關鍵字搜尋食譜」");
-                    System.out.println("請輸入關鍵字: ");
-                    String keyword = scanner.nextLine();
-                    showRecipes(recipeManager.searchByKeyword(keyword));
+                    showRecipesByKeyword();
                     break;
 
                 case 4:
@@ -69,11 +60,7 @@ public class CookingSystemInteractive {
                     System.out.println("尚未實作");
                     break;
 
-                case 7:
-                    System.out.println("尚未實作");
-                    break;
-
-                case 8:
+                case 0:
                     running = false;
                     System.out.println("謝謝使用,再見! ");
                     break;
@@ -86,16 +73,97 @@ public class CookingSystemInteractive {
         }
     }
 
-    private static void showRecipes(List<Recipe> recipes) {
-        if(recipes.isEmpty()) {
-            System.out.println("找不到符合條件的食譜");
+    private static void showRecipeList(List<Recipe> recipes, boolean includeTime) {
+        if(recipes == null || recipes.isEmpty()) {
+            System.out.println("找不到符合條件的食譜,返回主選單...\n");
             return;
         }
-        for (Recipe recipe : recipes) {
-            System.out.println(recipe);
+        System.out.println("=".repeat(30));
+        for (int i = 0 ; i < recipes.size() ; i++) {
+            Recipe r = recipes.get(i);
+
+            String timeTag = includeTime ? "( " + r.getCookingTime() + " 分鐘 )" : "" ;
+
+            System.out.println(i + 1 + ". " + r.getName() + timeTag);
         }
+        System.out.println("=".repeat(30));
     }
 
+    //1. 查看所有食譜功能
+    private static void showAllRecipes() {
+        System.out.println("\n你選擇「查看所有食譜」");
+        List <Recipe> recipes = recipeManager.getAllRecipes();
+        showRecipeList(recipes, false);
+
+        if (recipes.isEmpty()) {
+            return;
+        }
+
+        System.out.println("請選擇想查看食譜編號: ");
+        int recipeChoice = scanner.nextInt();
+        scanner.nextLine();
+
+        if (recipeChoice < 1 || recipeChoice > recipes.size()) {
+            System.out.println("選擇錯誤,返回主選單...\n");
+            return;
+        }
+        Recipe selectRecipe = recipes.get(recipeChoice - 1);
+        System.out.println("\n食譜內容: ");
+        System.out.println(selectRecipe);
+    }
+
+    //2. 依烹調時間搜尋食譜功能
+    private static void showRecipesByCookingtime() {
+        System.out.println("\n你選擇「依烹調時間搜尋食譜」");
+        System.out.println("請輸入可用時間(分鐘): ");
+        int time = scanner.nextInt();
+        scanner.nextLine();
+        List<Recipe> recipes = recipeManager.searchByCookingTime(time);
+        showRecipeList(recipes, true);
+
+        if (recipes.isEmpty()) {
+            return;
+        }
+
+        System.out.println("\n請選擇想查看食譜編號: ");
+        int recipeChoice = scanner.nextInt();
+        scanner.nextLine();
+
+        if (recipeChoice < 1 || recipeChoice > recipes.size()) {
+            System.out.println("選擇錯誤,返回主選單...\n");
+            return;
+        }
+        Recipe selectRecipe = recipes.get(recipeChoice - 1);
+        System.out.println("\n食譜內容: ");
+        System.out.println(selectRecipe);
+    }
+
+    //3. 利用關鍵字搜尋食譜功能
+    private static void showRecipesByKeyword() {
+        System.out.println("\n你選擇「利用關鍵字搜尋食譜」");
+        System.out.println("請輸入關鍵字: ");
+        String keyword = scanner.nextLine();
+        List<Recipe> recipes = recipeManager.searchByKeyword(keyword);
+        showRecipeList(recipes, false);
+
+        if (recipes.isEmpty()) {
+            return;
+        }
+
+        System.out.println("\n請選擇想查看食譜編號: ");
+        int recipeChoice = scanner.nextInt();
+        scanner.nextLine();
+
+        if (recipeChoice < 1 || recipeChoice > recipes.size()) {
+            System.out.println("選擇錯誤,返回主選單...\n");
+            return;
+        }
+        Recipe selectRecipe = recipes.get(recipeChoice - 1);
+        System.out.println("\n食譜內容: ");
+        System.out.println(selectRecipe);
+    }
+
+    //4. 利用料理類型搜尋食譜功能
     private static void searchByCuisineType() {
 
         System.out.println("\n你選擇「利用料理類型搜尋食譜」");

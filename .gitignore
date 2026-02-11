@@ -1,0 +1,24 @@
+# 忽略所有 .class 編譯檔案
+# Java 編譯檔案
+*.class
+
+# 忽略 target/ 資料夾中的所有內容
+# Maven 編譯目錄
+target/
+
+# 忽略 logs/ 資料夾中的所有 .log 檔案
+# 日誌檔案
+logs /*.log
+
+# 保留 logs/ 資料夾本身
+# 保留 logs 資料夾
+!logs/.gitkeep
+
+# 忽略 .DS_Store (macOS系統檔案)
+# macOS 系統檔案
+.DS_Store
+
+# 忽略所有 IDE 的專案配置檔案(如 .idea/ 和 .vscode/)
+# IDE 配置資料夾
+.idea/
+.vscode/
