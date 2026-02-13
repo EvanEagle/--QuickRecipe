@@ -31,10 +31,8 @@ public class CookingSystemInteractive {
             System.out.println("6. 已收藏料理");
             System.out.println("7. 個人化推薦");
             System.out.println("0. 離開系統");
-            System.out.println("請選擇功能: ");
 
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // 吃掉換行
+            int choice = inputHandler.getIntInput("請選擇功能: \n");
 
             switch (choice) {
                 case 1:
@@ -64,7 +62,6 @@ public class CookingSystemInteractive {
                     break;
                 default:
                     System.out.println("無效的選項！請重新輸入\n");
-                    System.out.println("\n");
                     break;
             }
         }
@@ -96,9 +93,8 @@ public class CookingSystemInteractive {
             return;
         }
 
-        System.out.println("請選擇想查看食譜編號: ");
-        int recipeChoice = scanner.nextInt();
-        scanner.nextLine();
+        int recipeChoice = inputHandler.getIntInput("請選擇想查看食譜編號:\n");
+       
 
         if (recipeChoice < 1 || recipeChoice > recipes.size()) {
             System.out.println("選擇錯誤,返回主選單...\n");
