@@ -10,6 +10,7 @@ import com.myproject.cookingsystem.model.Recipe;
 public class CookingSystemInteractive {
     private static Scanner scanner = new Scanner(System.in);
     private static RecipeManager recipeManager = new RecipeManager();
+    private static InputHandler inputHandler = new InputHandler();
 
     public static void start() {
 
@@ -107,19 +108,25 @@ public class CookingSystemInteractive {
         System.out.println("\n食譜內容: ");
         System.out.println(selectRecipe);
 
-        System.out.println("是否收藏該食譜？(Y/N)");
-        String input = scanner.nextLine();
+        boolean stayInYesOrNo = true;
 
-        while (true) {
-            if (input.equalsIgnoreCase("Y")) {
-                recipeManager.addFavoriteRecipes(selectRecipe);
-                break;
-            } else if (input.equalsIgnoreCase("N")) {
-                System.out.println("取消收藏,返回主選單...");
-                return;
-            } else {
-                System.out.println("輸入錯誤,請只能輸入 Y 或 N");
-                break;
+        while (stayInYesOrNo) {
+            System.out.println("是否收藏食譜？");
+            System.out.println("1.是\n2.否\n");
+
+            int input = inputHandler.getIntInput("請選擇: ");
+            switch (input) {
+                case 1:
+                    recipeManager.addFavoriteRecipes(selectRecipe);
+                    stayInYesOrNo = false;
+                    break;
+                case 2:
+                    System.out.println("取消收藏,返回主選單...\n");
+                    stayInYesOrNo = false;
+                    return;
+                default:
+                    System.out.println("錯誤選項,只能輸入 1 或 2 ");
+                    break;
             }
         }
     }
@@ -128,47 +135,47 @@ public class CookingSystemInteractive {
     private static void showRecipesByCookingtime() {
         System.out.println("\n你選擇「依烹調時間搜尋食譜」");
 
-        boolean stayInCookingTime = true;
+        System.out.println("請輸入可用時間(分鐘): ");
+        int time = scanner.nextInt();
+        scanner.nextLine();
+        List<Recipe> recipes = recipeManager.searchByCookingTime(time);
+        showRecipeList(recipes, true);
 
-        while (stayInCookingTime) {
+        if (recipes.isEmpty()) {
+            return;
+        }
 
-            System.out.println("請輸入可用時間(分鐘): ");
-            int time = scanner.nextInt();
-            scanner.nextLine();
-            List<Recipe> recipes = recipeManager.searchByCookingTime(time);
-            showRecipeList(recipes, true);
+        System.out.println("\n請選擇想查看食譜編號: ");
+        int recipeChoice = scanner.nextInt();
+        scanner.nextLine();
 
-            if (recipes.isEmpty()) {
-                return;
-            }
+        if (recipeChoice < 1 || recipeChoice > recipes.size()) {
+            System.out.println("選擇錯誤,返回主選單...\n");
+        }
 
-            System.out.println("\n請選擇想查看食譜編號: ");
-            int recipeChoice = scanner.nextInt();
-            scanner.nextLine();
+        Recipe selectRecipe = recipes.get(recipeChoice - 1);
+        System.out.println("\n食譜內容: ");
+        System.out.println(selectRecipe);
 
-            if (recipeChoice < 1 || recipeChoice > recipes.size()) {
-                System.out.println("選擇錯誤,返回主選單...\n");
-                stayInCookingTime = false;
-                break;
-            }
-            Recipe selectRecipe = recipes.get(recipeChoice - 1);
-            System.out.println("\n食譜內容: ");
-            System.out.println(selectRecipe);
+        boolean stayInYesOrNo = true;
 
-            System.out.println("是否收藏該食譜？(Y/N)");
-            String input = scanner.nextLine();
+        while (stayInYesOrNo) {
+            System.out.println("是否收藏食譜？");
+            System.out.println("1.是\n2.否\n");
 
-            while (true) {
-                if (input.equalsIgnoreCase("Y")) {
+            int input = inputHandler.getIntInput("請選擇: ");
+            switch (input) {
+                case 1:
                     recipeManager.addFavoriteRecipes(selectRecipe);
+                    stayInYesOrNo = false;
                     break;
-                } else if (input.equalsIgnoreCase("N")) {
-                    System.out.println("取消收藏,返回主選單...");
+                case 2:
+                    System.out.println("取消收藏,返回主選單...\n");
+                    stayInYesOrNo = false;
                     return;
-                } else {
-                    System.out.println("輸入錯誤,請只能輸入 Y 或 N");
+                default:
+                    System.out.println("錯誤選項,只能輸入 1 或 2 ");
                     break;
-                }
             }
         }
     }
@@ -197,19 +204,37 @@ public class CookingSystemInteractive {
         System.out.println("\n食譜內容: ");
         System.out.println(selectRecipe);
 
-        System.out.println("是否收藏該食譜？(Y/N)");
-        String input = scanner.nextLine();
+        // while (true) {
+        // if (input.equalsIgnoreCase("Y")) {
+        // recipeManager.addFavoriteRecipes(selectRecipe);
+        // break;
+        // } else if (input.equalsIgnoreCase("N")) {
+        // System.out.println("取消收藏,返回主選單...");
+        // return;
+        // } else {
+        // System.out.println("輸入錯誤,請只能輸入 Y 或 N");
+        // break;
+        // }
+        // }
+        boolean stayInYesOrNo = true;
 
-        while (true) {
-            if (input.equalsIgnoreCase("Y")) {
-                recipeManager.addFavoriteRecipes(selectRecipe);
-                break;
-            } else if (input.equalsIgnoreCase("N")) {
-                System.out.println("取消收藏,返回主選單...");
-                return;
-            } else {
-                System.out.println("輸入錯誤,請只能輸入 Y 或 N");
-                break;
+        while (stayInYesOrNo) {
+            System.out.println("是否收藏食譜？");
+            System.out.println("1.是\n2.否\n");
+
+            int input = inputHandler.getIntInput("請選擇: ");
+            switch (input) {
+                case 1:
+                    recipeManager.addFavoriteRecipes(selectRecipe);
+                    stayInYesOrNo = false;
+                    break;
+                case 2:
+                    System.out.println("取消收藏,返回主選單...\n");
+                    stayInYesOrNo = false;
+                    return;
+                default:
+                    System.out.println("錯誤選項,只能輸入 1 或 2 ");
+                    break;
             }
         }
     }
@@ -264,19 +289,25 @@ public class CookingSystemInteractive {
         System.out.println("\n食譜內容: ");
         System.out.println(selectRecipe);
 
-        System.out.println("是否收藏此料理？(Y/N)");
-        String input = scanner.nextLine();
+        System.out.println("是否收藏食譜？");
+        System.out.println("1.是\n2.否\n請選擇: ");
 
-        while (true) {
-            if (input.equalsIgnoreCase("Y")) {
-                recipeManager.addFavoriteRecipes(selectRecipe);
-                break;
-            } else if (input.equalsIgnoreCase("N")) {
-                System.out.println("取消收藏,返回主選單...");
-                return;
-            } else {
-                System.out.println("輸入錯誤,請只能輸入 Y 或 N");
-                break;
+        boolean stayInYesOrNo = true;
+        while (stayInYesOrNo) {
+            int input = scanner.nextInt();
+            scanner.nextLine();
+            switch (input) {
+                case 1:
+                    recipeManager.addFavoriteRecipes(selectRecipe);
+                    stayInYesOrNo = false;
+                    break;
+                case 2:
+                    System.out.println("取消收藏,返回主選單...\n");
+                    stayInYesOrNo = false;
+                    return;
+                default:
+                    System.out.println("錯誤選項,請重新輸入(只能輸入1或2)");
+                    break;
             }
         }
     }
@@ -579,7 +610,7 @@ public class CookingSystemInteractive {
                     if (showId > 0 && showId <= myfavorites.size()) {
                         System.out.println("食譜內容: ");
                         System.out.println(myfavorites.get(showId - 1).toString());
-                        System.out.println("\n 閱讀完畢,即將返回主選單...");
+                        System.out.println("\n 閱讀完畢,即將返回主選單...\n");
                         stayInFavorite = false;
                         break;
                     } else {
@@ -617,7 +648,7 @@ public class CookingSystemInteractive {
                     stayInFavorite = false;
                     break;
                 default:
-                    System.out.println("無效的選項！ 請重新輸入\n");
+                    System.out.println("無效的選項！ 請重新輸入");
                     break;
             }
         }
