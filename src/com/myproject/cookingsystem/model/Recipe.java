@@ -22,7 +22,25 @@ public class Recipe {
         this.keywords = keywords;
     }
 
-//get/set方法:
+    //方法:
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("==========================================================================\n");
+        sb.append("\n");
+        sb.append("料理名稱: ").append(name).append("\n");
+        sb.append("烹調時間: ").append(cookingTime).append(" 分鐘\n");
+        sb.append("食材: ").append(String.join(", ", ingredients)).append("\n");
+        sb.append("調味料: ").append(String.join(", ", seasonings)).append("\n");
+        sb.append("做法: \n");
+        for (int i = 0; i < steps.size(); i++) {
+            sb.append("  ").append(i + 1).append(". " ).append(steps.get(i)).append("\n");
+        }
+        
+        return sb.toString(); 
+    }
+
+    //get/set方法:
     public String getName() {
         return name;
     }
@@ -69,23 +87,5 @@ public class Recipe {
 
     public void setKeywords(List<String> keywords) {
         this.keywords = keywords;
-    }
-
-    //方法:
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("==========================================================================\n");
-        sb.append("\n");
-        sb.append("料理名稱: ").append(name).append("\n");
-        sb.append("烹調時間: ").append(cookingTime).append(" 分鐘\n");
-        sb.append("食材: ").append(String.join(", ", ingredients)).append("\n");
-        sb.append("調味料: ").append(String.join(", ", seasonings)).append("\n");
-        sb.append("做法: \n");
-        for (int i = 0; i < steps.size(); i++) {
-            sb.append("  ").append(i + 1).append(". " ).append(steps.get(i)).append("\n");
-        }
-        
-        return sb.toString(); 
     }
 }   
