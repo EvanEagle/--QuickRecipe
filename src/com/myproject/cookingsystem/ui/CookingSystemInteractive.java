@@ -31,10 +31,9 @@ public class CookingSystemInteractive {
             System.out.println("4. 利用料理類型搜尋食譜");
             System.out.println("5. DIY食譜管理");
             System.out.println("6. 已收藏料理");
-            System.out.println("7. 個人化推薦");
             System.out.println("0. 離開系統");
 
-            int choice = inputHandler.getIntInput("請選擇功能: \n");
+            int choice = inputHandler.getIntInput("請選擇功能:\n");
 
             switch (choice) {
                 case 1:
@@ -54,9 +53,6 @@ public class CookingSystemInteractive {
                     break;
                 case 6:
                     showFavoriteRecipes();
-                    break;
-                case 7:
-                    System.out.println("資料更新中...");
                     break;
                 case 0:
                     running = false;
@@ -111,7 +107,7 @@ public class CookingSystemInteractive {
             System.out.println("是否收藏食譜？");
             System.out.println("1.是\n2.否\n");
 
-            int input = inputHandler.getIntInput("請選擇: ");
+            int input = inputHandler.getIntInput("請選擇:\n");
             switch (input) {
                 case 1:
                     favoriteManager.addFavoriteRecipes(selectRecipe);
@@ -156,7 +152,7 @@ public class CookingSystemInteractive {
             System.out.println("是否收藏食譜？");
             System.out.println("1.是\n2.否\n");
 
-            int input = inputHandler.getIntInput("請選擇: ");
+            int input = inputHandler.getIntInput("請選擇:\n");
             switch (input) {
                 case 1:
                     favoriteManager.addFavoriteRecipes(selectRecipe);
@@ -215,7 +211,7 @@ public class CookingSystemInteractive {
             System.out.println("是否收藏食譜？");
             System.out.println("1.是\n2.否\n");
 
-            int input = inputHandler.getIntInput("請選擇: ");
+            int input = inputHandler.getIntInput("請選擇:\n");
             switch (input) {
                 case 1:
                     favoriteManager.addFavoriteRecipes(selectRecipe);
@@ -239,7 +235,7 @@ public class CookingSystemInteractive {
         System.out.println("1. 中式料理");
         System.out.println("2. 日式料理");
         System.out.println("3. 西式料理");
-        int choice = inputHandler.getIntInput("請選擇: \n");
+        int choice = inputHandler.getIntInput("請選擇:\n");
 
         String selectedType;
 
@@ -283,7 +279,7 @@ public class CookingSystemInteractive {
             System.out.println("是否收藏食譜？");
             System.out.println("1.是\n2.否\n");
 
-            int input = inputHandler.getIntInput("請選擇: ");
+            int input = inputHandler.getIntInput("請選擇:\n");
             switch (input) {
                 case 1:
                     favoriteManager.addFavoriteRecipes(selectRecipe);
@@ -416,7 +412,7 @@ public class CookingSystemInteractive {
             System.out.println("提示：確定要刪除食譜？");
             System.out.println("1.是\n2.否\n");
 
-            int input = inputHandler.getIntInput("請選擇: ");
+            int input = inputHandler.getIntInput("請選擇: \n");
             switch (input) {
                 case 1:
                     recipeRepository.removeRecipe(type, id);
@@ -472,7 +468,6 @@ public class CookingSystemInteractive {
             int input = inputHandler.getIntInput("請選擇: ");
             switch (input) {
                 case 1:
-                    favoriteManager.removeFavorite(id);
                     stayInYesOrNo = false;
                     break;
                 case 2:
@@ -579,8 +574,9 @@ public class CookingSystemInteractive {
             System.out.println("\n--- 我的收藏食譜清單 ---");
             showRecipeList(myfavorites, false);
 
+            System.out.println("\n請選擇操作：");
             System.out.println("1.查看食譜\n2.移除收藏\n0.返回主選單");
-            int choice = inputHandler.getIntInput("請選擇操作:\n");
+            int choice = inputHandler.getIntInput("請選擇：\n");
 
             switch (choice) {
                 case 1:
@@ -605,7 +601,7 @@ public class CookingSystemInteractive {
                         System.out.println("提示：確定要移除食譜？");
                         System.out.println("1.是\n2.否\n");
 
-                        int input = inputHandler.getIntInput("請選擇: ");
+                        int input = inputHandler.getIntInput("請選擇:\n");
                         switch (input) {
                             case 1:
                                 favoriteManager.removeFavorite(id);
