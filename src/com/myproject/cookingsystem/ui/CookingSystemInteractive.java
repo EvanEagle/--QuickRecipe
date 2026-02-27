@@ -6,6 +6,7 @@ import java.util.Scanner;
 
 import com.myproject.cookingsystem.manager.*;
 import com.myproject.cookingsystem.model.Recipe;
+import com.myproject.cookingsystem.user.UserManager;
 
 public class CookingSystemInteractive {
     private static Scanner scanner = new Scanner(System.in);
@@ -13,12 +14,16 @@ public class CookingSystemInteractive {
     private static RecipeSearcher recipeSearcher = new RecipeSearcher();
     private static FavoriteManager favoriteManager = new FavoriteManager();
     private static InputHandler inputHandler = new InputHandler();
+    private static UserManager userManager = new UserManager();
 
     public static void start() {
 
         boolean running = true;
 
         while (running) {
+
+            String status = userManager.isLoggedIn() ? "已登入: " + userManager.getCurrentUser() : "未登入";
+            System.out.println("\n[ 當前狀態: " + status + " ]");
 
             System.out.println("╔════════════════════════════════════════════════════════╗");
             System.out.println("║                 歡迎使用 快速料理小幫手                ║");
@@ -31,6 +36,8 @@ public class CookingSystemInteractive {
             System.out.println("4. 利用料理類型搜尋食譜");
             System.out.println("5. DIY食譜管理");
             System.out.println("6. 已收藏料理");
+            System.out.println("7. 會員專區");
+            System.out.println("8. 登出");
             System.out.println("0. 離開系統");
 
             int choice = inputHandler.getIntInput("請選擇功能:\n");
@@ -49,10 +56,19 @@ public class CookingSystemInteractive {
                     searchByCuisineType();
                     break;
                 case 5:
-                    DIYRecipesManage();
+                    if (checkLoginStatus())
+                        DIYRecipesManage();
                     break;
                 case 6:
-                    showFavoriteRecipes();
+                    if (checkLoginStatus())
+                        showFavoriteRecipes();
+                    break;
+                case 7:
+                    memberMenu();
+                    break;
+                case 8:
+                    userManager.logout();
+                    System.out.println("已登出。");
                     break;
                 case 0:
                     running = false;
@@ -62,6 +78,94 @@ public class CookingSystemInteractive {
                     System.out.println("無效的選項！請重新輸入\n");
                     break;
             }
+        }
+    }
+
+    private static boolean checkLoginStatus() {
+        if (userManager.isLoggedIn()) {
+            return true;
+        } else {
+            System.out.println("此功能僅限會員使用！");
+            System.out.println("請先至「會員專區」進行登入。");
+            return false;
+        }
+    }
+
+    private static void memberMenu() {
+        boolean backToMain = true;
+        while (backToMain) {
+            System.out.println("\n--- 會員專區 ---");
+            System.out.println("1. 註冊新帳號");
+            System.out.println("2. 會員登入");
+            System.out.println("0. 返回主選單");
+
+            int choice = inputHandler.getIntInput("請選擇:\n");
+            switch (choice) {
+                case 1:
+                    handleRegister();
+                    break;
+                case 2:
+                    handleLogin();
+                    break;
+                case 0:
+                    backToMain = false;
+                    break;
+                default:
+                    System.out.println("無效選項。");
+            }
+        }
+    }
+
+    private static void handleRegister() {
+        boolean isSuccessful = false;
+
+        System.out.println("\n--- 註冊新帳號 ---");
+        System.out.println("[ 規範：帳號及密碼須包含英文+數字，且長度需 5 碼(含)以上 ]");
+
+        while (!isSuccessful) {
+            System.out.print("請輸入欲註冊的帳號 (輸入 0 返回): ");
+            String user = scanner.nextLine();
+            if (user.equals("0"))
+                break; // 提供返回機制，避免使用者卡死
+
+            System.out.print("請輸入欲設定的密碼: ");
+            String pass = scanner.nextLine();
+
+            try {
+                // 呼叫 UserManager 的註冊邏輯
+                if (userManager.register(user, pass)) {
+                    System.out.println("註冊成功！現在您可以登入了。\n");
+                    isSuccessful = true; // 註冊成功，跳出迴圈
+                }
+            } catch (IllegalArgumentException e) {
+                // 攔截格式不符或帳號重複的錯誤
+                System.out.println(e.getMessage()); // 印出「長度不足」或「須包含英文數字」
+                System.out.println("請重新輸入！\n");
+                // 因為 isSuccessful 還是 false，所以 while 會再次執行
+            }
+        }
+    }
+
+    private static void handleLogin() {
+        if (userManager.isLoggedIn()) {
+            System.out.println("您已經登入囉！");
+            return;
+        }
+        System.out.print("帳號: ");
+        String user = scanner.nextLine();
+        System.out.print("密碼: ");
+        String pass = scanner.nextLine();
+
+        try {
+            // 1. 直接呼叫。如果帳號密碼錯了，它會直接跳到 catch，不會往下跑
+            userManager.login(user, pass);
+
+            // 2. 如果沒被跳掉，代表登入成功
+            System.out.println("歡迎回來，" + user + "！");
+
+        } catch (IllegalArgumentException e) {
+            // 3. 這裡會接到 UserManager 丟出來的「找不到帳號」或「密碼錯誤」
+            System.out.println(e.getMessage());
         }
     }
 
@@ -100,6 +204,11 @@ public class CookingSystemInteractive {
         Recipe selectRecipe = recipes.get(recipeChoice - 1);
         System.out.println("\n食譜內容: ");
         System.out.println(selectRecipe);
+
+        if (!userManager.isLoggedIn()) {
+            System.out.println("登入後即可收藏此食譜！");
+            return;
+        }
 
         boolean stayInYesOrNo = true;
 
@@ -140,11 +249,17 @@ public class CookingSystemInteractive {
 
         if (recipeChoice < 1 || recipeChoice > recipes.size()) {
             System.out.println("選擇錯誤,返回主選單...\n");
+            return;
         }
 
         Recipe selectRecipe = recipes.get(recipeChoice - 1);
         System.out.println("\n食譜內容: ");
         System.out.println(selectRecipe);
+
+        if (!userManager.isLoggedIn()) {
+            System.out.println("登入後即可收藏此食譜！");
+            return;
+        }
 
         boolean stayInYesOrNo = true;
 
@@ -193,18 +308,11 @@ public class CookingSystemInteractive {
         System.out.println("\n食譜內容: ");
         System.out.println(selectRecipe);
 
-        // while (true) {
-        // if (input.equalsIgnoreCase("Y")) {
-        // recipeManager.addFavoriteRecipes(selectRecipe);
-        // break;
-        // } else if (input.equalsIgnoreCase("N")) {
-        // System.out.println("取消收藏,返回主選單...");
-        // return;
-        // } else {
-        // System.out.println("輸入錯誤,請只能輸入 Y 或 N");
-        // break;
-        // }
-        // }
+        if (!userManager.isLoggedIn()) {
+            System.out.println("登入後即可收藏此食譜！");
+            return;
+        }
+
         boolean stayInYesOrNo = true;
 
         while (stayInYesOrNo) {
@@ -235,6 +343,7 @@ public class CookingSystemInteractive {
         System.out.println("1. 中式料理");
         System.out.println("2. 日式料理");
         System.out.println("3. 西式料理");
+        System.out.println("0. 返回主選單");
         int choice = inputHandler.getIntInput("請選擇:\n");
 
         String selectedType;
@@ -252,6 +361,9 @@ public class CookingSystemInteractive {
                 System.out.println("\n你選擇的是「西式料理」");
                 selectedType = "西式料理";
                 break;
+            case 0:
+                System.out.println("返回主選單...\n");
+                return;
             default:
                 System.out.println("無效的選項！ 請重新輸入\n");
                 return;
@@ -272,6 +384,11 @@ public class CookingSystemInteractive {
         Recipe selectRecipe = recipes.get(recipeChoice - 1);
         System.out.println("\n食譜內容: ");
         System.out.println(selectRecipe);
+
+        if (!userManager.isLoggedIn()) {
+            System.out.println("登入後即可收藏此食譜！");
+            return;
+        }
 
         boolean stayInYesOrNo = true;
 
@@ -562,17 +679,30 @@ public class CookingSystemInteractive {
     private static void showFavoriteRecipes() {
 
         List<Recipe> myfavorites = favoriteManager.getFavoriteRecipes();
+        List<Recipe> allRecipes = recipeRepository.getAllRecipes();
 
         if (myfavorites.isEmpty()) {
-            System.out.println("你的收藏清單空空如也,趕快去蒐集美食吧！\n");
+            System.out.println("你的收藏清單空空如也，趕快去蒐集美食吧！\n");
             return;
         }
 
         boolean stayInFavorite = true;
 
         while (stayInFavorite) {
-            System.out.println("\n--- 我的收藏食譜清單 ---");
-            showRecipeList(myfavorites, false);
+            System.out.println("\n我的收藏食譜清單 :");
+            System.out.println("=".repeat(30));
+            for (int i = 0; i < myfavorites.size(); i++) {
+                Recipe fav = myfavorites.get(i);
+
+                // 檢查這道收藏的菜，是否還在總倉庫裡
+                if (allRecipes.contains(fav)) {
+                    System.out.println((i + 1) + ". " + fav.getName());
+                } else {
+                    // 如果倉庫裡找不到了，就加上標籤
+                    System.out.println((i + 1) + ". " + fav.getName() + " (原食譜已被刪除)");
+                }
+            }
+            System.out.println("=".repeat(30));
 
             System.out.println("\n請選擇操作：");
             System.out.println("1.查看食譜\n2.移除收藏\n0.返回主選單");
